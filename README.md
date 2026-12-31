@@ -257,6 +257,27 @@ Open the Airflow UI, locate the `weather_pipeline` DAG, and trigger a manual run
 
 Monitor the task execution through the Airflow Graph or Grid view.
 
+### Airflow Login Credentials
+
+When starting Airflow for the first time, a default administrator account is created.
+
+- **Username:** `admin`
+- **Password:** Generated automatically by Airflow.
+
+To retrieve the generated password, run:
+
+```bash
+docker compose logs airflow | grep -i password
+```
+
+On Windows PowerShell, use:
+
+```powershell
+docker compose logs airflow | Select-String -Pattern "password"
+```
+
+Open http://localhost:8080 and log in using the credentials above.
+
 ## Testing
 
 The project includes unit tests using pytest.
