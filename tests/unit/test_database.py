@@ -6,7 +6,19 @@ from src.database import get_engine
 
 
 def test_get_engine_success():
-    with patch("src.database.create_engine") as mock_create_engine:
+    with (
+        patch.dict(
+            "os.environ",
+            {
+                "DB_USER": "test_user",
+                "DB_PASSWORD": "test_password",
+                "DB_HOST": "localhost",
+                "DB_PORT": "5432",
+                "DB_NAME": "test_db",
+            },
+        ),
+        patch("src.database.create_engine") as mock_create_engine,
+    ):
         mock_engine = mock_create_engine.return_value
 
         engine = get_engine()
@@ -16,7 +28,19 @@ def test_get_engine_success():
 
 
 def test_get_engine_error():
-    with patch("src.database.create_engine") as mock_create_engine:
+    with (
+        patch.dict(
+            "os.environ",
+            {
+                "DB_USER": "test_user",
+                "DB_PASSWORD": "test_password",
+                "DB_HOST": "localhost",
+                "DB_PORT": "5432",
+                "DB_NAME": "test_db",
+            },
+        ),
+        patch("src.database.create_engine") as mock_create_engine,
+    ):
         mock_create_engine.side_effect = Exception("Engine creation failed")
 
         with pytest.raises(Exception, match="Engine creation failed"):
