@@ -27,7 +27,7 @@ def weather_pipeline():
     @task
     def extract_task():
         context_b = get_current_context()
-        run_schedule = context_b["data_interval_start"].date()
+        run_schedule = context_b["data_interval_start"].date() - timedelta(days=1)
 
         logger.info(f"We are extracting {run_schedule}")
         

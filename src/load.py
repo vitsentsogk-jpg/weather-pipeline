@@ -1,5 +1,6 @@
 import logging
 
+import pandas as pd
 from sqlalchemy import bindparam, text
 from sqlalchemy.dialects.postgresql import JSONB
 
@@ -40,10 +41,10 @@ def load_bronze(all_data):
                     "payload": payload
                     })
             
-            logger.info("Silver loading successful")
+            logger.info("Bronze loading successful")
     
     except Exception as e:
-        logger.error(f"Silver loading failed: {e}")
+        logger.error(f"Bronze loading failed: {e}")
         raise
 
 
@@ -78,26 +79,23 @@ def load_silver(df):
         with engine.begin() as connection:
             logger.info("PostgreSQL connection successful!")
 
-            for _,row in df.iterrows():
-                city = row["city"]
-                weather_date = row["weather_date"]
-                temperature_2m_max = row["temperature_2m_max"]
-                temperature_2m_min = row["temperature_2m_min"]
-                precipitation_sum = row["precipitation_sum"]
-                wind_speed_10m_max = row["wind_speed_10m_max"]
-                weather_code = row["weather_code"]
+            for _, row in df.iterrows():
+                values = {
+                    "city": row["city"],
+                    "weather_date": row["weather_date"],
+                    "temperature_2m_max": row["temperature_2m_max"],
+                    "temperature_2m_min": row["temperature_2m_min"],
+                    "precipitation_sum": row["precipitation_sum"],
+                    "wind_speed_10m_max": row["wind_speed_10m_max"],
+                    "weather_code": row["weather_code"]
+                }
 
+                values = {
+                    key: None if pd.isna(value) else value
+                    for key, value in values.items()
+                }
 
-
-                connection.execute(insert_query_s, {
-                    "city": city,
-                    "weather_date":weather_date,
-                    "temperature_2m_max":temperature_2m_max,
-                    "temperature_2m_min":temperature_2m_min,
-                    "precipitation_sum":precipitation_sum,
-                    "wind_speed_10m_max":wind_speed_10m_max,
-                    "weather_code":weather_code
-                    })
+                connection.execute(insert_query_s, values)
 
             logger.info("Silver loading successful")
     
@@ -137,7 +135,13 @@ def load_gold(df):
         ON s.city = c.city
     INNER JOIN gold.dim_date AS d
         ON s.weather_date::date = d.weather_date
-    ON CONFLICT (city_key, date_key) DO NOTHING
+    ON CONFLICT (city_key, date_key)
+    DO UPDATE SET
+        temperature_2m_max = EXCLUDED.temperature_2m_max,
+        temperature_2m_min = EXCLUDED.temperature_2m_min,
+        precipitation_sum = EXCLUDED.precipitation_sum,
+        wind_speed_10m_max = EXCLUDED.wind_speed_10m_max,
+        weather_code = EXCLUDED.weather_code
     ''')
 
     logger.info("Insert queries created successfully")
