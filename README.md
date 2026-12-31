@@ -167,6 +167,12 @@ A 30-day historical backfill was executed successfully to populate the database 
 
 For a new historical backfill, the DAG's `start_date` must be set early enough to include the desired dates. Airflow's scheduling and catchup configuration must also be considered.
 
+Example (run with the DAG unpaused):
+
+```bash
+docker compose exec airflow airflow backfill create --dag-id weather_pipeline --from-date 2026-12-01 --to-date 2026-12-30
+```
+
 ## Project Structure
 
 ```text
@@ -186,7 +192,8 @@ weather-pipeline/
 │       ├── test_extract.py
 │       ├── test_transform.py
 │       ├── test_load.py
-│       └── test_database.py
+│       ├── test_database.py
+│       └── test_validation.py
 │
 ├── screenshots/
 │
@@ -197,7 +204,10 @@ weather-pipeline/
 ├── .env.example
 ├── .gitignore
 ├── docker-compose.yaml
-├── init.sql
+├── sql/
+│   ├── 01_create_db.sql
+│   ├── 02_init.sql
+│   └── 03_views.sql
 ├── pyproject.toml
 ├── requirements.txt
 └── README.md
@@ -251,12 +261,6 @@ docker compose up -d
 | pgAdmin | http://localhost:5050 |
 | PostgreSQL | localhost:5433 |
 
-### 5. Run the pipeline
-
-Open the Airflow UI, locate the `weather_pipeline` DAG, and trigger a manual run.
-
-Monitor the task execution through the Airflow Graph or Grid view.
-
 ### Airflow Login Credentials
 
 When starting Airflow for the first time, a default administrator account is created.
@@ -278,6 +282,12 @@ docker compose logs airflow | Select-String -Pattern "password"
 
 Open http://localhost:8080 and log in using the credentials above.
 
+### 5. Run the pipeline
+
+Open the Airflow UI, locate the `weather_pipeline` DAG, and trigger a manual run.
+
+Monitor the task execution through the Airflow Graph or Grid view.
+
 ## Testing
 
 The project includes unit tests using pytest.
@@ -285,7 +295,8 @@ The project includes unit tests using pytest.
 Run the unit tests inside the Airflow container:
 
 ```bash
-docker compose exec airflow pytest tests/unit/ -v
+docker compose exec airflow pip install pytest ruff
+docker compose exec airflow python -m pytest tests/unit/ -v
 ```
 
 Current test results:
