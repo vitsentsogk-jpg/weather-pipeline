@@ -1,0 +1,8 @@
+pandas
+requests
+SQLAlchemy
+psycopg2-binary
+pyarrow
+apache-airflow==3.4.1
+pytest
+ruff

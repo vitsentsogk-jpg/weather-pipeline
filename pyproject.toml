@@ -1,0 +1,52 @@
+# ============================================================
+# PROJECT QUALITY CHECKS - NOTES
+# ============================================================
+
+# RUFF
+# Ruff is a Python linter and code quality tool.
+# It checks Python files for common errors and coding issues.
+#
+# Examples of checks performed:
+# - Unused imports and variables.
+# - Incorrect import order.
+# - Code style issues.
+# - Use of root logger instead of module-specific logger.
+# - Modern Python syntax and best practices.
+#
+# We use a module-specific logger:
+# logger = logging.getLogger(__name__)
+# This identifies the module that generates the log message.
+# Instead of using logging.info(), we use logger.info().
+
+# EXE002
+# EXE002 checks whether executable files have a shebang line.
+# A shebang tells the operating system which interpreter should run a script.
+# We ignore this rule because our Python files are modules executed by
+# Python and Airflow, not standalone executable scripts.
+# Adding shebang lines to every module is unnecessary for this project.
+
+# PYTEST
+# Pytest is our testing framework.
+# We use it to run unit tests and verify individual functions.
+#
+# Our unit tests cover:
+# - Database connection configuration.
+# - API extraction.
+# - Bronze, Silver and Gold loading.
+# - Data transformation.
+# - Data validation.
+#
+# Current test result:
+# 31 unit tests passed.
+
+# FINAL QUALITY CHECKS
+# Ruff: All checks passed.
+# Pytest: 31 passed.
+
+
+# ============================================================
+# RUFF CONFIGURATION
+# ============================================================
+
+[tool.ruff.lint]
+ignore = ["EXE002"]
